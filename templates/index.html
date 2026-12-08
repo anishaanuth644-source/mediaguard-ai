@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediaGuard AI – Intelligent Digital Media Manipulation Detection Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="brand-badge">MG</div>
+        <div>
+          <h1>MediaGuard AI</h1>
+          <p class="brand-subtitle">Intelligent Digital Media Manipulation Detection Portal</p>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#upload-lab">Forensic Lab</a>
+        <a href="#methodology">Methodology</a>
+        <span id="api-status-pill" class="status-pill">Checking API...</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero / Overview Section -->
+    <section id="overview" class="hero-card">
+      <div class="hero-content">
+        <span class="eyebrow">B.E. CSE Final-Year Project • Multi-Signal Image Forensics</span>
+        <h2>Detect Splicing, Retouching &amp; Compression Anomalies in Seconds</h2>
+        <p>
+          MediaGuard AI inspects uploaded digital images across four complementary forensic dimensions:
+          <strong>Error Level Analysis (ELA)</strong>, <strong>Spatial Noise Variance</strong>,
+          <strong>Edge &amp; 2D-FFT Frequency Spectra</strong>, and <strong>EXIF Metadata Integrity</strong>.
+        </p>
+        <div class="hero-metrics">
+          <div class="metric-chip"><span>4</span> Forensic Engines</div>
+          <div class="metric-chip"><span>6</span> Image Formats</div>
+          <div class="metric-chip"><span>10 MB</span> Max Upload</div>
+          <div class="metric-chip"><span>Real-Time</span> Visual Heatmaps</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upload & Validation Lab Section -->
+    <section id="upload-lab" class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>1. Forensic Image Upload &amp; Validation</h3>
+          <p>Select or drag-and-drop an image file (PNG, JPG, JPEG, WEBP, BMP, TIFF — up to 10 MB).</p>
+        </div>
+      </div>
+
+      <div id="drop-zone" class="drop-zone" tabindex="0">
+        <input
+          type="file"
+          id="image-input"
+          name="image"
+          accept=".png,.jpg,.jpeg,.webp,.bmp,.tiff"
+          hidden
+        />
+        <div class="drop-icon">&#128269;</div>
+        <p class="drop-title">Drag &amp; drop an image here, or <button type="button" id="browse-btn" class="link-btn">browse local files</button></p>
+        <p class="drop-hint">Client &amp; server validation verifies extension, byte size (&le; 10 MB), and decoded image headers.</p>
+      </div>
+
+      <!-- Validation Alert Banner -->
+      <div id="validation-banner" class="alert hidden" role="alert"></div>
+
+      <!-- Selected Image Preview Card -->
+      <div id="preview-card" class="preview-card hidden">
+        <div class="preview-thumb-wrap">
+          <img id="preview-image" alt="Selected media preview" />
+        </div>
+        <div class="preview-meta">
+          <h4>Selected Media Ready for Inspection</h4>
+          <div class="meta-grid">
+            <div><span>File Name</span><strong id="meta-filename">-</strong></div>
+            <div><span>Format / Type</span><strong id="meta-type">-</strong></div>
+            <div><span>File Size</span><strong id="meta-size">-</strong></div>
+            <div><span>Resolution</span><strong id="meta-resolution">-</strong></div>
+          </div>
+          <div class="action-row">
+            <button type="button" id="analyze-btn" class="btn btn-primary">Run Manipulation Analysis</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Clear Selection</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Processing Pipeline Tracker -->
+      <div id="pipeline-tracker" class="pipeline-tracker hidden">
+        <h4>2. Live Backend Processing Pipeline</h4>
+        <div class="pipeline-steps">
+          <div class="p-step" data-step="upload">1. Upload Transfer</div>
+          <div class="p-step" data-step="validate">2. Header Validation</div>
+          <div class="p-step" data-step="preprocess">3. RGB Normalization &amp; EXIF</div>
+          <div class="p-step" data-step="forensics">4. ELA, Noise &amp; FFT Analysis</div>
+          <div class="p-step" data-step="report">5. Verdict Generation</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Dashboard Section -->
+    <section id="results-section" class="panel hidden">
+      <div class="panel-header result-header">
+        <div>
+          <h3>3. Forensic Detection Result &amp; Visual Evidence</h3>
+          <p id="result-timestamp" class="muted-text">Analyzed at -</p>
+        </div>
+        <div class="result-actions">
+          <button type="button" id="download-json-btn" class="btn btn-secondary">Download JSON Report</button>
+        </div>
+      </div>
+
+      <!-- Summary Verdict Banner -->
+      <div class="verdict-banner" id="verdict-banner">
+        <div class="verdict-left">
+          <span id="verdict-badge" class="verdict-badge">-</span>
+          <h4 id="verdict-title">-</h4>
+          <p id="verdict-subtitle">-</p>
+        </div>
+        <div class="verdict-scores">
+          <div class="score-box">
+            <span>Manipulation Risk Score</span>
+            <strong id="overall-score">0%</strong>
+            <div class="progress-track">
+              <div id="overall-score-bar" class="progress-fill"></div>
+            </div>
+          </div>
+          <div class="score-box">
+            <span>Assessment Confidence</span>
+            <strong id="confidence-score">0%</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-View Forensic Visualizations -->
+      <h4 class="sub-heading">Visual Forensic Maps</h4>
+      <div class="visual-grid">
+        <figure class="visual-card">
+          <img id="vis-original" alt="Normalized Input Image" />
+          <figcaption>Normalized Input Image (<span id="vis-dims">-</span>)</figcaption>
+        </figure>
+        <figure class="visual-card">
+          <img id="vis-ela" alt="Error Level Analysis Heatmap" />
+          <figcaption>Error Level Analysis (ELA) Heatmap (Q=90)</figcaption>
+        </figure>
+        <figure class="visual-card">
+          <img id="vis-noise" alt="Spatial Noise Residual Map" />
+          <figcaption>Spatial Noise Residual Map</figcaption>
+        </figure>
+        <figure class="visual-card">
+          <img id="vis-fft" alt="2D FFT Magnitude Spectrum" />
+          <figcaption>2D-FFT Frequency Spectrum</figcaption>
+        </figure>
+      </div>
+
+      <!-- 4-Indicator Breakdown -->
+      <h4 class="sub-heading">Indicator-Wise Forensic Scores</h4>
+      <div id="indicator-grid" class="indicator-grid"></div>
+
+      <!-- Findings and EXIF Table -->
+      <div class="details-two-col">
+        <div class="detail-box">
+          <h4>Forensic Findings Summary</h4>
+          <ul id="findings-list" class="findings-list"></ul>
+        </div>
+        <div class="detail-box">
+          <h4>File &amp; EXIF Metadata Inspection</h4>
+          <table class="exif-table">
+            <tbody id="exif-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Methodology Section -->
+    <section id="methodology" class="panel">
+      <div class="panel-header">
+        <div>
+          <h3>Forensic Detection Methodology</h3>
+          <p>How MediaGuard AI computes its composite manipulation risk score.</p>
+        </div>
+      </div>
+      <div class="method-grid">
+        <div class="method-card">
+          <h4>Error Level Analysis (38%)</h4>
+          <p>Re-compresses the image at JPEG quality 90 and amplifies pixel differences to highlight spliced regions with mismatched compression histories.</p>
+        </div>
+        <div class="method-card">
+          <h4>Noise Consistency (27%)</h4>
+          <p>Extracts high-pass Gaussian noise residuals and measures block-level coefficient of variation across patches to detect pasted foreign content.</p>
+        </div>
+        <div class="method-card">
+          <h4>Edge &amp; 2D-FFT Analysis (20%)</h4>
+          <p>Evaluates Laplacian gradient spikes and 2D Fast Fourier Transform high-frequency energy ratios for unnatural splicing boundaries.</p>
+        </div>
+        <div class="method-card">
+          <h4>EXIF Metadata Check (15%)</h4>
+          <p>Inspects embedded camera/software EXIF headers for editing tool signatures (e.g., Photoshop, GIMP, Canva) or stripped metadata.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>MediaGuard AI – Intelligent Digital Media Manipulation Detection Portal | B.E. CSE Final-Year Project</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
